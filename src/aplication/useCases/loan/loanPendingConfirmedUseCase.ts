@@ -1,5 +1,5 @@
 import { ILoanRepository } from "../../../domain/repositories/ILoanRepository.js";
-import { RLoanPendingAndConfirmed } from "../../../infrastructure/repositories/MysqlLoanRepository.js";
+import { LoanReturn } from "../../../domain/entities/LoanReturn.js"; 
 
 export class loanPCUseCase{
 
@@ -7,20 +7,11 @@ export class loanPCUseCase{
         private loanRepository: ILoanRepository
     ){}
 
-     async pendingConfirmed():Promise<null | RLoanPendingAndConfirmed[]>{
-
-        try {
+     async pendingConfirmed():Promise<LoanReturn[]>{
 
             const result = await this.loanRepository.loanPendingAndConfirmed();
 
-            if(!result)throw new Error("dados não encontrados");
-
-            console.log("Dados retornados!!");
-            return result;
-            
-        } catch (error) {
-            console.error("Erro userCase: ", error);
-            return null;
-        }
+            return result;            
+       
      }
 }

@@ -1,5 +1,5 @@
 import { ILoanRepository } from "../../../domain/repositories/ILoanRepository.js";
-import { UserLoanActive } from "../../../infrastructure/repositories/MysqlLoanRepository.js";
+import { LoanReturn } from "../../../domain/entities/LoanReturn.js"; 
 
 export class LoanUserUseCase{
 
@@ -7,19 +7,10 @@ export class LoanUserUseCase{
         private loanRepository: ILoanRepository
     ){}
 
-    async getLoansUser(userId:number):Promise<null | UserLoanActive[]>{
-
-        try {
+    async getLoansUser(userId:number):Promise<null | LoanReturn[]>{
 
             const result = await this.loanRepository.getLoanByUser(userId)
-            if(!result)throw new Error("Falha ao retornar dados");
-
             return result;
-            
-        } catch (error) {
-            console.error("Erro useCase: ", error);
-            return null
-        }
 
     }
 }

@@ -4,50 +4,43 @@ import pool from "../database/connection.js";
 import { ILoanRepository } from "../../domain/repositories/ILoanRepository.js";
 
 
-export type UserLoanActive = RowDataPacket&{
+type LoanReturn = RowDataPacket&{
     id:number;
     title:string;
     user_name:string;
     last_name:string;
     status:string;
     loan_date:string;
-}
+} 
 
 
 export class MysqlLoanRepository implements ILoanRepository{
 
-    async loanPendingAndConfirmed(): Promise<null | UserLoanActive[]> {
-        try {
+    async loanPendingAndConfirmed(): Promise<LoanReturn[]> {       
 
-            const [result] = await pool.query<UserLoanActive[]>(`SELECT 
-                                                    l.id,
-                                                    u.user_name,
-                                                    u.last_name,
-                                                    b.title,
-                                                    l.loan_date,
-                                                    l.status
-                                                
-                                                FROM loans l
-                                                JOIN users u ON l.id_user = u.id
-                                                JOIN books b ON l.id_book = b.id
-                                                WHERE returned = false;   
-                                                `);
+        const [result] = await pool.query<LoanReturn[]>(`SELECT 
+                                                l.id,
+                                                u.user_name,
+                                                u.last_name,
+                                                b.title,
+                                                l.loan_date,
+                                                l.status
+                                            
+                                            FROM loans l
+                                            JOIN users u ON l.id_user = u.id
+                                            JOIN books b ON l.id_book = b.id
+                                            WHERE returned = false;   
+                                            `);
 
-            if(result.length === 0 )throw new Error("Não foram encontrados dados no banco");
+        return result;
 
-            return result;
-            
-        } catch (error) {
-            console.error("Erro :", error);
-            return null;
-        }
     }
 
     //histórico de livro emprestado e ativos do usuário ele retorna o nome do livros,data e estado
-    async getLoanByUser(userId: number): Promise<null | UserLoanActive[]> {
-        try {
+    async getLoanByUser(userId: number): Promise<LoanReturn[]> {
+      
 
-            const [result] = await pool.query<UserLoanActive[]>(`SELECT
+            const [result] = await pool.query<LoanReturn[]>(`SELECT
                                                     l.id,
                                                     b.title,
                                                     u.user_name,
@@ -62,20 +55,13 @@ export class MysqlLoanRepository implements ILoanRepository{
                                                 AND returned = false                                
                                                 `,[userId]);
 
-            if(result.length === 0 )throw new Error("Não foram encontrados dados a empréstimos");
-            return result;
-            
-        } catch (error) {
-            console.error("Erro: ", error);
-            return null;
-        }
+            return result;            
     }
 
     //busca empréstimo com base no livro e retorna os usuários e a data
-    async getLoanByBook(bookId: number): Promise<null | UserLoanActive[]> {
-        try {
+    async getLoanByBook(bookId: number): Promise<LoanReturn[]> {
 
-            const [result] = await pool.query<UserLoanActive[]>(`SELECT
+            const [result] = await pool.query<LoanReturn[]>(`SELECT
                                                                     l.id,
                                                                     b.title,
                                                                     u.user_name,
@@ -90,37 +76,32 @@ export class MysqlLoanRepository implements ILoanRepository{
                                                                 AND returned = false 
                                                                 `,[bookId]);
 
-            if(result.length === 0)throw new Error("falha ao encontrar daods de empréstimo do livro em questão");
+            if(result.length === 0){
+                console.error("falha ao encontrar dados de empréstimo do livro em questão");
+            }
 
             console.log("Dados encontrados com sucesso\nRetornando dados ....");
             return result;
             
-            
-        } catch (error) {
-            console.error("Erro: ", error);
-            return null;
-        }
     }
 
-    //cria o emprestimo
+    //cria o empréstimo
     async createLoan(loan: Loan): Promise<boolean> {
-       try {
 
-        const [rows] = await pool.query<ResultSetHeader>(`INSERT INTO loans (id_user,id_book,loan_date,status)
-                                                          VALUES(?,?,?,?)`,[loan.idUser,loan.idBook,loan.loanDate,loan.status]);
+        const [rows] = await pool.query<ResultSetHeader>(`INSERT INTO loans (id_user,id_book,loan_date)
+                                                          VALUES(?,?,?)`,[loan.idUser,loan.idBook,loan.loanDate]);
+
+        if(rows.affectedRows === 0 ){
+            console.error("insert não foi concluido no banco de dados")
+        }
         
-        if(rows.affectedRows === 0 )throw new Error("Não foi possível realizar o insert no banco");
         console.log("dados inseridos com sucesso no banco de dados!");
 
         return true;
         
-       } catch (error) {
-        console.error("Erro ao inserir no banco: ", error);
-        return false;
-       }
     }
 
-    //marca o emprestimo como  confirmado
+    //marca o emprestimo como confirmado
     async confirmLoan(idLoan:number): Promise<boolean> {
         try {
 
@@ -159,10 +140,10 @@ export class MysqlLoanRepository implements ILoanRepository{
     }
 
     //histórico de empréstimo devolidos do usuário
-    async historicLoanUser(userId: number): Promise<null | UserLoanActive[]> {
+    async historicLoanUser(userId: number): Promise<null | LoanReturn[]> {
         try {
 
-            const [loanUser] = await pool.query<UserLoanActive[]>(`SELECT * FROM loans WHERE user_id = ? AND returned = true`, [userId]);
+            const [loanUser] = await pool.query<LoanReturn[]>(`SELECT * FROM loans WHERE user_id = ? AND returned = true`, [userId]);
 
             if(loanUser.length === 0 )throw new Error("Falha ao buscar histórico de devolvidos no banco de dados");
             console.log("Dados encontrados com sucesso");
