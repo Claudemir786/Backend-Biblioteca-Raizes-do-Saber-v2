@@ -168,4 +168,19 @@ export class MysqlBookRepositories implements IBookrepository{
             return null;
         }    
     }
+
+   async quantityBook(idBook: number): Promise<null | number> {
+       try {
+
+        const [book] = await pool.query<ReadBook[]>(`SELECT * FROM books WHERE id = ?`, [idBook]);
+        
+        if(book.length === 0 )throw new Error("Falha ao encontrar livro na base de dados de acordo com id recebido");
+        console.log("Livro encontrado com sucesso!");
+        return book[0].quantity;
+        
+       } catch (error) {
+        console.error("Erro Banco: ", error);
+        return null;
+       }
+   } 
 }

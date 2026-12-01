@@ -1,23 +1,14 @@
-import { RowDataPacket } from "mysql2";
+import { ResultSetHeader, RowDataPacket } from "mysql2";
 import { Loan } from "../../domain/entities/Loan.js";
 import pool from "../database/connection.js";
 import { ILoanRepository } from "../../domain/repositories/ILoanRepository.js";
 
-export type RLoanPendingAndConfirmed =RowDataPacket&{
-    id:number;
-    user_name:string;
-    last_name:string;
-    title:string;
-    loan_date:string;
-    date:string;
-    status:string
-
-}
 
 export type UserLoanActive = RowDataPacket&{
     id:number;
     title:string;
     user_name:string;
+    last_name:string;
     status:string;
     loan_date:string;
 }
@@ -25,10 +16,10 @@ export type UserLoanActive = RowDataPacket&{
 
 export class MysqlLoanRepository implements ILoanRepository{
 
-    async loanPendingAndConfirmed(): Promise<null | RLoanPendingAndConfirmed[]> {
+    async loanPendingAndConfirmed(): Promise<null | UserLoanActive[]> {
         try {
 
-            const [result] = await pool.query<RLoanPendingAndConfirmed[]>(`SELECT 
+            const [result] = await pool.query<UserLoanActive[]>(`SELECT 
                                                     l.id,
                                                     u.user_name,
                                                     u.last_name,
@@ -60,6 +51,7 @@ export class MysqlLoanRepository implements ILoanRepository{
                                                     l.id,
                                                     b.title,
                                                     u.user_name,
+                                                    u.last_name,
                                                     l.status,
                                                     l.loan_date
 
@@ -79,23 +71,107 @@ export class MysqlLoanRepository implements ILoanRepository{
         }
     }
 
-    async getLoanByBook(bookId: number): Promise<null> {
-        return null;
+    //busca empréstimo com base no livro e retorna os usuários e a data
+    async getLoanByBook(bookId: number): Promise<null | UserLoanActive[]> {
+        try {
+
+            const [result] = await pool.query<UserLoanActive[]>(`SELECT
+                                                                    l.id,
+                                                                    b.title,
+                                                                    u.user_name,
+                                                                    u.last_name,
+                                                                    l.status,
+                                                                    l.loan_date
+
+                                                                FROM loans l
+                                                                JOIN books b ON l.id_book = b.id 
+                                                                JOIN users u ON l.id_user = u.id
+                                                                WHERE l.id_book = ? 
+                                                                AND returned = false 
+                                                                `,[bookId]);
+
+            if(result.length === 0)throw new Error("falha ao encontrar daods de empréstimo do livro em questão");
+
+            console.log("Dados encontrados com sucesso\nRetornando dados ....");
+            return result;
+            
+            
+        } catch (error) {
+            console.error("Erro: ", error);
+            return null;
+        }
     }
 
+    //cria o emprestimo
     async createLoan(loan: Loan): Promise<boolean> {
+       try {
+
+        const [rows] = await pool.query<ResultSetHeader>(`INSERT INTO loans (id_user,id_book,loan_date,status)
+                                                          VALUES(?,?,?,?)`,[loan.idUser,loan.idBook,loan.loanDate,loan.status]);
+        
+        if(rows.affectedRows === 0 )throw new Error("Não foi possível realizar o insert no banco");
+        console.log("dados inseridos com sucesso no banco de dados!");
+
         return true;
+        
+       } catch (error) {
+        console.error("Erro ao inserir no banco: ", error);
+        return false;
+       }
     }
 
-    async confirmLoan(loan: Loan): Promise<boolean> {
-        return true;
+    //marca o emprestimo como  confirmado
+    async confirmLoan(idLoan:number): Promise<boolean> {
+        try {
+
+            const [result] = await pool.query<ResultSetHeader>(`UPDATE loans
+                                                                SET
+                                                                    status = "confirmed"
+                                                                WHERE id = ?`,
+                                                                [idLoan]
+                                                                );
+            
+            if(result.affectedRows === 0 )throw new Error("Erro ao alterar o status para `confirmed`");
+            console.log("Status alterado sucesso!");
+            return true;
+            
+        } catch (error) {
+            console.error("Erro na consulta: ", error);
+            return false;
+        }
     }
 
+    //cancela empréstimo
     async cancelLoan(id: number): Promise<boolean> {
-        return true;
+        try {
+
+
+            const [loan] = await pool.query<ResultSetHeader>(`UPDATE loans SET returned = true WHERE id = ? AND status =  "confirmed"`, [id]);
+
+            if(loan.affectedRows === 0)throw new Error("Falha ao cancelar empréstimo");
+
+            return true;
+            
+        } catch (error) {
+            console.error("Erro banco: ", error);
+            return false;
+        }
     }
 
-    async historicLoanUser(userId: number): Promise<null> {
-        return null;
+    //histórico de empréstimo devolidos do usuário
+    async historicLoanUser(userId: number): Promise<null | UserLoanActive[]> {
+        try {
+
+            const [loanUser] = await pool.query<UserLoanActive[]>(`SELECT * FROM loans WHERE user_id = ? AND returned = true`, [userId]);
+
+            if(loanUser.length === 0 )throw new Error("Falha ao buscar histórico de devolvidos no banco de dados");
+            console.log("Dados encontrados com sucesso");
+
+            return loanUser;
+            
+        } catch (error) {
+            console.error("Erro: ", error);
+            return null;
+        }
     }
 }

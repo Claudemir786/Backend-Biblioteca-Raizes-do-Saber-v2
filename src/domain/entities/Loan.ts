@@ -4,15 +4,15 @@ export class Loan{
     idUser:number;
     idBook:number;
     loanDate:number;
-    isActive:boolean;
+    status:string;
     returned:boolean;
 
-    constructor( id:number,idUser:number,idBook:number,loanDate:number,isActive:boolean,returned:boolean){
+    constructor( id:number,idUser:number,idBook:number,loanDate:number,status:string,returned:boolean){
         this.id = id;
         this.idUser = idUser;
         this.idBook = idBook;
         this.loanDate = loanDate;
-        this.isActive = isActive;
+        this.status = status;
         this.returned = returned;
     }
 }

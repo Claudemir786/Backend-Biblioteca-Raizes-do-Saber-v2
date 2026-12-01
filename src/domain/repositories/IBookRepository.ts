@@ -17,7 +17,8 @@ export interface IBookrepository{
     //altera alguma informação do livro
     updateBook(book:Book):Promise<null | Book>;
     
-
+    //busca quantidade de livro no estoque
+    quantityBook(idBook:number):Promise<null | number>
 
 
 }
