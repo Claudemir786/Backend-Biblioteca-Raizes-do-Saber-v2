@@ -24,7 +24,7 @@ export interface ILoanRepository{
     cancelLoan(id:number):Promise<boolean>;
 
     //histórico de empréstimo devolidos do usuário
-    historicLoanUser(userId:number):Promise<null | LoanReturn[]>;
+    historicLoanUser(userId:number):Promise<LoanReturn[]>;
     
 
     
