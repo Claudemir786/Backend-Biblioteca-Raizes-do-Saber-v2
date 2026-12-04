@@ -156,7 +156,7 @@ export class MysqlLoanRepository implements ILoanRepository{
         return true;    
     }
 
-    //histórico de empréstimo devolidos do usuário
+    //histórico de empréstimo devolvidos do usuário
     async historicLoanUser(userId: number): Promise<LoanReturn[]> {
        
             const [loanUser] = await pool.query<LoanReturn[]>(`SELECT

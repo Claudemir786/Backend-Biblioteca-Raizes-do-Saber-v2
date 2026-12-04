@@ -4,6 +4,7 @@ import { IUserRepository } from "../../../domain/repositories/IUserRepository.js
 import { PasswordHasher } from "../../interfaces/PasswordHasher.js";
 import { verifyPasswordEmail } from "./createUserCase.js";
 import { User } from "../../../domain/entities/User.js";
+import { createToken } from "../../../infrastructure/jwt/jwtToken.js";
 
 export class LoginUserCase{
 
@@ -61,12 +62,20 @@ export class LoginUserCase{
                 return null 
             }
 
+            //criação do token
+            const token = createToken(user.email,user.id,user.userName);
+            console.log("token: ", token);
+            if(token){
+                  return{
+                        id:user.id,
+                        name:user.email,
+                        token:token
+                    }            
+            }
 
-            return{
-                id:user.id,
-                name:user.email
-            }            
+              return null;
             
+          
         } catch (error) {
             console.error("Falha ao verificar usuário: ", error);
             return null;

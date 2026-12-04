@@ -28,10 +28,10 @@ export class LoanController{
 
     }
 
-    async getLoanByUserId(req:Request<{},{},{},{userId:number}>, res:Response):Promise<Response>{
+    async getLoanByUserId(req:Request<{},{},{userId:number},{}>, res:Response):Promise<Response>{
         try {
 
-            const {userId} = req.query;
+            const {userId} = req.body;
             if(!userId){
                 return res.status(400).json({success:false, message:"Dados enviados incorretamente"});
             }
@@ -49,10 +49,11 @@ export class LoanController{
         }
     }
 
-    async getLoanByBookId(req:Request<{},{},{},{bookId:number}>, res:Response):Promise<Response>{
+    async getLoanByBookId(req:Request<{},{},{bookId:number},{}>, res:Response):Promise<Response>{
         try {
 
-            const {bookId} = req.query;
+            const {bookId} = req.body;
+            console.log("id do livro: ", bookId);
 
             if(!bookId){
                 return res.status(400).json({success:false, message:"Dados enviado incorretamente"});
@@ -60,7 +61,7 @@ export class LoanController{
 
             const loanUseCase = makeLoanBookById();
 
-            const loans = await loanUseCase.getByBookId(bookId);
+            const loans = await loanUseCase.getByBookId(bookId); 
 
             if(!loans)throw new Error("Não foi possível encontrar dados de empréstimos");
 
@@ -138,16 +139,22 @@ export class LoanController{
         }
     }
 
-    async historicLoanUserConfirmed(req:Request<{},{},{},{idUser:number}>, res:Response):Promise<Response>{
+    async historicLoanUserConfirmed(req:Request<{},{},{idUser:number},{}>, res:Response):Promise<Response>{
         try {
 
-            const {idUser} = req.query;
+            let userId:number;
+            
+            const {idUser} = req.body;
 
-            if(!idUser)return res.status(400).json({success:false, message:"Dados enviados incorretamente"});
+            if(!idUser){
+                userId = req.user?.id;
+            }else{
+                userId = idUser;
+            }
 
             const loanUseCase = makeHistoricUser();
 
-            const loans = await loanUseCase.historicByUser(idUser);
+            const loans = await loanUseCase.historicByUser(userId);
 
             if(loans.length === 0 )throw new Error("Não foram encontrados empréstimos confirmados desse usuário");
             
