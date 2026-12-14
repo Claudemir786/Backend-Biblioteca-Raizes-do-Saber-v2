@@ -28,7 +28,7 @@ export class userController{
     async create(req:Request<{},{},bodyCreate>, res:Response):Promise <Response>{
         try {
 
-            
+            console.log("cheguei")
             const {name,lastName,email,password} = req.body;
 
             if(!name || !lastName || !email || !password){

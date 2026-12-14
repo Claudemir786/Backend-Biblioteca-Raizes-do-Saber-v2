@@ -11,9 +11,9 @@ const usercontroll = new userController();
 routeUser.get("/", usercontroll.test);
 routeUser.post("/create", usercontroll.create);
 routeUser.post("/login", usercontroll.login);
-routeUser.put("/changeName", authHeader, usercontroll.updateNameLastName);
-routeUser.put("/changeEmail",authHeader, usercontroll.updateEmail);
-routeUser.put("/delete",authHeader, usercontroll.delete);
-routeUser.get("/searchUser",authHeader, usercontroll.searchUser);
+routeUser.put("/changeName", usercontroll.updateNameLastName);
+routeUser.put("/changeEmail",usercontroll.updateEmail);
+routeUser.put("/delete", usercontroll.delete);
+routeUser.get("/searchUser", usercontroll.searchUser);
 
 export default routeUser;

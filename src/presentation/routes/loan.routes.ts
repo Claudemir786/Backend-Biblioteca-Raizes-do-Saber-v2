@@ -6,12 +6,12 @@ const loanRouter = Router();
 
 const loanController = new LoanController();
 
-loanRouter.get("/status", authHeader, loanController.getPendingConfirmed);
-loanRouter.post("/user", authHeader, loanController.getLoanByUserId);
-loanRouter.post("/book/id",authHeader, loanController.getLoanByBookId);
-loanRouter.post("/create",authHeader, loanController.createLoan);
-loanRouter.put("/confirm",authHeader, loanController.confirmLoan);
-loanRouter.put("/cancel",authHeader, loanController.cancelLoan);
-loanRouter.post("/historic/user/confirmed",authHeader, loanController.historicLoanUserConfirmed);
+loanRouter.get("/status", loanController.getPendingConfirmed);
+loanRouter.post("/user", loanController.getLoanByUserId);
+loanRouter.post("/book/id",loanController.getLoanByBookId);
+loanRouter.post("/create",loanController.createLoan);
+loanRouter.put("/confirm",loanController.confirmLoan);
+loanRouter.put("/cancel",loanController.cancelLoan);
+loanRouter.post("/historic/user/confirmed",loanController.historicLoanUserConfirmed);
 
 export default loanRouter;

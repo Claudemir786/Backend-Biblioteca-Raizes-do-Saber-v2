@@ -7,6 +7,6 @@ const routerCoverBook = Router();
 const bookCoverController = new SearchBookCoverController();
 
 
-routerCoverBook.get("/search", authHeader, bookCoverController.search);
+routerCoverBook.get("/search", bookCoverController.search);
 
 export default routerCoverBook;

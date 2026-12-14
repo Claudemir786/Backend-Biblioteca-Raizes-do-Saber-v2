@@ -68,7 +68,7 @@ export class LoginUserCase{
             if(token){
                   return{
                         id:user.id,
-                        name:user.email,
+                        name:user.userName,
                         token:token
                     }            
             }
