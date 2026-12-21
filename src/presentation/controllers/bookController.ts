@@ -5,6 +5,7 @@ import { Book } from "../../domain/entities/Book.js";
 import makeCreateBook from "../../main/factories/book/makeCreateBook.js";
 import makeDeleteBook from "../../main/factories/book/makeDeleteBook.js";
 import makeUpdateBook from "../../main/factories/book/makeUpdateBook.js";
+import makeGetBooks from "../../main/factories/book/makeGetBooks.js";
 
 
 type PostBook = {
@@ -44,7 +45,7 @@ export class BookController{
 
     async searchByTitle(req:Request<{},{},{},{title:string}>, res:Response):Promise<Response>{
         try {
-
+            console.log(req.query);
             const{title} = req.query;
             if(!title){
                 return res.status(401).json({success:false, message:"dados enviados incorretamente"});
@@ -129,6 +130,21 @@ export class BookController{
         } catch (error) {
             console.error("Error: ", error);
             return res.status(400).json({success:false, message:"Não foi possível realizar alteração de dados do livro"});
+        }
+    }
+    async getBooks(req:Request, res:Response):Promise<Response>{
+        try {
+
+            const bookUseCase = makeGetBooks();
+
+            const books = await bookUseCase.books();
+
+            if(!books)throw new Error("Livros não encontrados e não retornados");
+            
+            return res.status(200).json({success:true, books:books});
+        } catch (error) {
+            console.error("Falha ao buscar lista de livros disponíveis: ",error );
+            return res.status(400).json({success:false, message:"Falha ao retornar lista de livros"});
         }
     }
 }

@@ -178,4 +178,23 @@ export class MysqlBookRepositories implements IBookrepository{
         return book[0].quantity;
      
    } 
+
+   async getBooks(): Promise<Book[]> {
+       
+    const [result] = await pool.query<ReadBook[]>("SELECT * FROM books WHERE quantity > 0 ORDER BY RAND() LIMIT 30 ");
+
+    if(result.length === 0 )throw new Error("Falha ao buscar livros no banco de dados");
+
+    console.log("enviando livros");
+    let arrayBook:Book[] = [];
+    
+    result.map((b)=>{
+        const book  = new Book(b.id,b.title,b.author,b.page,b.genre,b.publisher,b.quantity,b.publication_date,b.url_img,b.isbn);
+
+        arrayBook.push(book);
+    });
+
+    return arrayBook;
+    
+    }
 }

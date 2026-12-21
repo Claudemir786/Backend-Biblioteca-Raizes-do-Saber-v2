@@ -75,7 +75,7 @@ export class LoanController{
 
     async createLoan(req:Request<{},{},Loan>, res:Response):Promise<Response>{
         try {
-
+            console.log(req.body);
             const{id,idUser,idBook,loanDate,status,returned} = req.body;
 
             if(!idUser || !idBook || !loanDate){

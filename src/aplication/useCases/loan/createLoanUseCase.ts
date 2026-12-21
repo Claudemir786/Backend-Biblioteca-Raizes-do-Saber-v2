@@ -19,11 +19,12 @@ export class CreateLoanUseCase{
 
         if(quantityBook > quantityLoan.length){
         //cria o empréstimo
+        console.log("criei");
         const result = await this.loanrepository.createLoan(loan);
             return result;
 
         }else{
-            console.log("Não é possível realizar o empréstimo pois não mais estoque disponivel");
+            console.log("Não é possível realizar o empréstimo pois não há mais estoque disponivel");
             return false;
         }
     }

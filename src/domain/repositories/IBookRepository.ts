@@ -20,5 +20,7 @@ export interface IBookrepository{
     //busca quantidade de livro no estoque
     quantityBook(idBook:number):Promise<number>
 
+    //busca os livros em estoque
+    getBooks():Promise<Book[]>
 
 }
