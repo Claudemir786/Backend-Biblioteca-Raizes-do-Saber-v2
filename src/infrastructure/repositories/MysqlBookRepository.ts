@@ -171,6 +171,7 @@ export class MysqlBookRepositories implements IBookrepository{
 
     //retorna a quantidade de livro em estoque
    async quantityBook(idBook: number): Promise<number> {
+       
         const [book] = await pool.query<ReadBook[]>(`SELECT * FROM books WHERE id = ?`, [idBook]);
         
         if(book.length === 0 )throw new Error("Falha ao encontrar livro na base de dados de acordo com id recebido");

@@ -77,13 +77,13 @@ export class LoanController{
         try {
             console.log(req.body);
             const{id,idUser,idBook,loanDate,status,returned} = req.body;
-
+            
             if(!idUser || !idBook || !loanDate){
                 return res.status(400).json({success:false, message:"Dados enviados incorretamente"});
             }
-
+           
             const loanUseCase = makeCreateLoan();
-
+            
             const loan = new Loan(0,idUser, idBook,loanDate,"",false);
             const resultInsert = await loanUseCase.create(loan);
 

@@ -96,7 +96,7 @@ export class MysqlLoanRepository implements ILoanRepository{
 
     //cria o empréstimo
     async createLoan(loan: Loan): Promise<boolean> {
-
+        
         const [rows] = await pool.query<ResultSetHeader>(`INSERT INTO loans (id_user,id_book,loan_date)
                                                           VALUES(?,?,?)`,[loan.idUser,loan.idBook,loan.loanDate]);
 

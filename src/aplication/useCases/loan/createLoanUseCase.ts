@@ -13,10 +13,10 @@ export class CreateLoanUseCase{
 
         //busca a quantidade e empréstimos ativos tanto pendentes como confirmados desse livro
         const quantityLoan = await this.loanrepository.getLoanByBook(loan.idBook);
-
+       
         //busca a quantidade de livros em estoque
-        const quantityBook = await this.bookRepository.quantityBook(loan.idBook);
-
+        const quantityBook = await this.bookRepository.quantityBook(loan.idBook)
+        
         if(quantityBook > quantityLoan.length){
         //cria o empréstimo
         console.log("criei");

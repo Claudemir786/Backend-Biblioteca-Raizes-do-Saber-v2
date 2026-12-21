@@ -3,11 +3,11 @@ export class Loan{
     id:number;
     idUser:number;
     idBook:number;
-    loanDate:number;
+    loanDate:string;
     status:string;
     returned:boolean;
 
-    constructor( id:number,idUser:number,idBook:number,loanDate:number,status:string,returned:boolean){
+    constructor( id:number,idUser:number,idBook:number,loanDate:string,status:string,returned:boolean){
         this.id = id;
         this.idUser = idUser;
         this.idBook = idBook;
